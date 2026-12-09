@@ -20,27 +20,30 @@ We recommend calibrating this shot-noise rescaling parameter using a reference c
 The model is similar to the Gauss-Poisson approximation in Fourier space (see e.g. `Grieb et al 2016 <https://arxiv.org/abs/1509.04293>`_) allowing the shot noise to be a free parameter.
 Working in configuration space allows to naturally account for survey geometry and selection, including the variation of the expected density :math:`\bar n` across the survey volume, by sampling points from the random catalog.
 
-**This Python library currently only implements the covariance estimators for 2PCF**.
-Covariances for 3PCF (from later parts of `Philcox & Eisenstein 2019 <https://arxiv.org/abs/1910.04764>`_) and configuration-space power spectrum estimators (`Philcox & Eisenstein 2020 <https://arxiv.org/abs/1912.01010>`_) are not supported (yet).
-To use them, one would probably need to dig in the historic C++ code.
+Other similar model was presented in `Xu et al 2012 <https://arxiv.org/abs/1202.0091>`_ and `Xu et al 2013 <https://arxiv.org/abs/1206.6732>`_; it worked via Fourier space (whereas RascalC operates entirely in configuration space) and had 4 parameters to rescale shot noise and cosmic variance contributions (whereas RascalC uses a single shot-noise rescaling parameter in the analogous single-tracer case).
+
+**This Python library currently only implements the covariance estimators for 2-point correlation functions (2PCF)**.
+Covariances for 3PCF (from Section 5 of `Philcox & Eisenstein 2019 <https://arxiv.org/abs/1910.04764>`_) are being tested and reevaluated.
+Covariances for modified, configuration-space power spectrum estimators (`Philcox & Eisenstein 2020 <https://arxiv.org/abs/1912.01010>`_) and cross-covariances between them and 2PCF are not supported (yet; using them would probably require digging into the more raw C++ code).
 
 .. _pipeline_basic:
 
 Basic/minimal pipeline
 ^^^^^^^^^^^^^^^^^^^^^^
 
-Use with caution!
-This pipeline does not include a reference to determine the shot-noise rescaling parameter.
+Generally, we recommend referring to :ref:`pipeline_jack` or :ref:`pipeline_mock` **after looking at the** :ref:`pipeline_basic_fig` **and reading the** :ref:`general_usage` **after it**.
+
+The basic pipeline does not include a reference to determine the shot-noise rescaling parameter.
+Use it with caution!
 The default value for the shot-noise rescaling is 1, but we can not recommend using it in real applications.
-Refer to :ref:`pipeline_jack` or :ref:`pipeline_mock` **after looking at the** :ref:`pipeline_basic_fig` **and reading the** :ref:`general_usage` **after it**.
-However, we can suggest at least two situations in which this variant is advisable:
+However, we can suggest at least two situations in which running the basic pipeline is advisable:
 
     - Two-tracer covariance when the shot-noise rescaling values for each tracer are known (or will be known soon) from single-tracer jackknife computations. Currently, building a two-tracer jackknife model seems excessive.
     - You can also use the basic pipeline to re-run the post-processing with a mock 2PCF sample later (see :ref:`pipeline_mock`). However, substituting jackknife can not be deferred like this because the jackknife model crucially depends on the jackknife RR counts.
 
 .. digraph:: pipeline_basic
     :name: pipeline_basic_fig
-    :caption: Basic/minimal pipeline flowchart
+    :caption: Basic/minimal pipeline flowchart. Orange items are external to the ``RascalC`` library (but you can find some examples of pair counts and correlation function computations under :doc:`tutorials-examples`). ``RascalC`` block is the most computationally intensive part of the pipeline (implemented in C++).
 
     "Random catalog", "Data catalog" [style=filled, fillcolor=red];
     "RR counts", "Full 2PCF", "Shot-noise rescaling" [shape=egg, style=filled, fillcolor=orange];
@@ -131,7 +134,7 @@ It has been tested most thoroughly (see e.g. `Rashkovetskyi et al 2025 <https://
 
 .. digraph:: pipeline_jack
     :name: pipeline_jack_fig
-    :caption: Jackknife pipeline flowchart as in Figure 1 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_
+    :caption: Jackknife pipeline flowchart as in Figure 1 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_ Orange items are external to the ``RascalC`` library (but you can find some examples of their computations under :doc:`tutorials-examples`). ``RascalC`` block is the most computationally intensive part of the pipeline (implemented in C++).
 
     "Random catalog", "Data catalog" [style=filled, fillcolor=red];
     "RR counts (full and jackknife)", "Full 2PCF", "Jackknife 2PCF" [shape=egg, style=filled, fillcolor=orange];
@@ -172,7 +175,7 @@ Accordingly, there are few good usage examples, but we are working on this.
 
 .. digraph:: pipeline_mock
     :name: pipeline_mock_fig
-    :caption: Mock pipeline flowchart as in Figure 2 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_
+    :caption: Mock pipeline flowchart as in Figure 2 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_. Orange items are external to the ``RascalC`` library (but you can find some examples of pair count and correlation function computations under :doc:`tutorials-examples`). ``RascalC`` block is the most computationally intensive part of the pipeline (implemented in C++).
 
     "Random catalog", "Data catalog", "Mock catalogs" [style=filled, fillcolor=red];
     "RR counts", "Full 2PCF", "Mock 2PCFs" [shape=egg, style=filled, fillcolor=orange];

@@ -25,3 +25,4 @@ We thank
 - Uendert Andrade for finding a wide variety of improvements and bugs.
 - Jiaxi Yu for feedback on the Python interface (during its development) and Jupyter notebook tutorial.
 - Nick Sanders, Chris Blake and Jaide Swanson for reporting bugs and highlighting missing features in the Python interface.
+- Arnaud de Mattia and Qinxun Li for assistance with `lsstypes` integration.
