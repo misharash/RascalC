@@ -64,8 +64,7 @@ def compute_inv_phi_aperiodic_3pcf(n: int, m: int, n_multipoles: int, r_bins: np
         # we've absorbed a factor of delta_chi into RRRbin... here, because RRRbin is RRR^{ab}_c ≈ RRR^{ab}(chi_central) delta_chi in terms of Section 4.2 of https://arxiv.org/pdf/1910.04764
         # we want the Legendre polynomial decomposition of the inverse survey correction function 1/Phi(r_a, r_b, chi), which is proportional to RRR^ab(chi) according to Equation 4.10 of https://arxiv.org/pdf/1910.04764
         # so what we want is proportinal to RRR^{ab}_ell = (2 ell + 1)/2 int_{-1}^{1} L_ell(chi) RRR^{ab}(chi) dchi ≈ (2 ell + 1)/2 sum_c L_ell(chi_central_c) RRR^{ab}(chi_central_c) delta_chi ≈ (2 ell + 1)/2 sum_c L_ell(chi_central_c) RRR^{ab}_c
-        # absorption of delta_chi makes sense, but the lack of division by 2 is not completely understood (whereas it is empirically validated on the ENCORE side, see below)
-        RRRleg_over_3Vn3v3[:, :, ell] += (2.*ell+1.) * np.sum(legendre(ell)(chi_cen)[None, None, :] * RRRbin_over_3Vn3v3, axis=-1)
+        RRRleg_over_3Vn3v3[:, :, ell] += (ell+.5) * np.sum(legendre(ell)(chi_cen)[None, None, :] * RRRbin_over_3Vn3v3, axis=-1)
     
     # as a precaution, check for negative counts
     check_triple_counts_positive(RRRleg_over_3Vn3v3, n_multipoles, print_function=print_function)
@@ -170,7 +169,6 @@ def compute_3pcf_correction_function_from_encore(randoms_pos: npt.NDArray[np.flo
     # convert ell coefficients from ENCORE basis to simple Legendre polynomials used in RascalC (according to Equation 4.11 in https://arxiv.org/pdf/1910.04764)
     triple_counts *= ((-1)**ells * np.sqrt(2 * ells + 1) / (4 * np.pi))[:, None] # add the second dimension, corresponding to the radial bins, to avoid indexing errors. should be fine to use *= now because triple_counts is a new local variable
     # the ell-dependent factor between the ENCORE 3-point basis functions and Legendre polynomials given by Equation (17) in https://arxiv.org/pdf/2105.08722
-    triple_counts *= 2 # this factor of 2 is not yet completely understood, but it corresponds to the lack of division of 2 that seems to be needed in the decomposition onto Legendre polynomials in compute_inv_phi_aperiodic_3pcf() above, and Karim validated empirically that the resulting final covariance is consistent with the ENCORE mock sample covariance at <~20% level, so it is evidently not off by a factor of 2 (or rather 4)
 
     # ensure the number of multipoles in triple_counts is right to avoid indexing errors
     if len(triple_counts) < n_multipoles: # this seems more likely
