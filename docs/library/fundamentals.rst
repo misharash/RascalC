@@ -43,7 +43,7 @@ However, we can suggest at least two situations in which running the basic pipel
 
 .. digraph:: pipeline_basic
     :name: pipeline_basic_fig
-    :caption: Basic/minimal pipeline flowchart
+    :caption: Basic/minimal pipeline flowchart. Orange items are external to the ``RascalC`` library (but you can find some examples of pair counts and correlation function computations under :doc:`tutorials-examples`). ``RascalC`` block is the most computationally intensive part of the pipeline (implemented in C++).
 
     "Random catalog", "Data catalog" [style=filled, fillcolor=red];
     "RR counts", "Full 2PCF", "Shot-noise rescaling" [shape=egg, style=filled, fillcolor=orange];
@@ -134,7 +134,7 @@ It has been tested most thoroughly (see e.g. `Rashkovetskyi et al 2025 <https://
 
 .. digraph:: pipeline_jack
     :name: pipeline_jack_fig
-    :caption: Jackknife pipeline flowchart as in Figure 1 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_
+    :caption: Jackknife pipeline flowchart as in Figure 1 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_ Orange items are external to the ``RascalC`` library (but you can find some examples of their computations under :doc:`tutorials-examples`). ``RascalC`` block is the most computationally intensive part of the pipeline (implemented in C++).
 
     "Random catalog", "Data catalog" [style=filled, fillcolor=red];
     "RR counts (full and jackknife)", "Full 2PCF", "Jackknife 2PCF" [shape=egg, style=filled, fillcolor=orange];
@@ -175,7 +175,7 @@ Accordingly, there are few good usage examples, but we are working on this.
 
 .. digraph:: pipeline_mock
     :name: pipeline_mock_fig
-    :caption: Mock pipeline flowchart as in Figure 2 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_
+    :caption: Mock pipeline flowchart as in Figure 2 from `Rashkovetskyi et al 2025 <https://arxiv.org/abs/2404.03007>`_. Orange items are external to the ``RascalC`` library (but you can find some examples of pair count and correlation function computations under :doc:`tutorials-examples`). ``RascalC`` block is the most computationally intensive part of the pipeline (implemented in C++).
 
     "Random catalog", "Data catalog", "Mock catalogs" [style=filled, fillcolor=red];
     "RR counts", "Full 2PCF", "Mock 2PCFs" [shape=egg, style=filled, fillcolor=orange];
