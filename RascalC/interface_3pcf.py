@@ -10,17 +10,14 @@ import numpy as np
 import os
 from datetime import datetime
 import numpy.typing as npt
-from typing import Iterable, Literal
-from warnings import warn
-from .xi.utils import write_xi_file
+from typing import Literal
+# from warnings import warn
 from .write_binning_file import write_binning_file
-from .pycorr_utils.input_xi import get_input_xi_from_pycorr
-from .lsstypes_utils.input_xi import get_input_xi_from_lsstypes
-from .allcounts_utils import get_s_edges_from_allcounts, get_mu_edges_from_allcounts, get_s_avg_from_allcounts, get_mu_avg_from_allcounts, allcount_switch_function, fix_and_wrap_allcounts
 from .correction_function_3pcf import compute_3pcf_correction_function, compute_3pcf_correction_function_from_encore
 from .convergence_check_extra import convergence_check_extra
-from .utils import rmdir_if_exists_and_empty, suffixes_tracer_all, indices_corr_all, suffixes_corr_all
+from .utils import suffixes_tracer_all, indices_corr_all, suffixes_corr_all
 from .post_process_3pcf import post_process_3pcf
+from .interface import create_output_dir_with_subdirs_safe, prepare_tmp_dir_and_cleanup, create_log_file_and_function, clean_up_tmp_dirs, process_randoms, process_xi
 
 
 def run_cov_3pcf(mode: Literal["legendre_accumulated"],
@@ -268,36 +265,13 @@ def run_cov_3pcf(mode: Literal["legendre_accumulated"],
     cornames = [os.path.join(out_dir, f"xi/xi_{index}.dat") for index in indices_corr]
     
     # make sure the dirs exist
-    # os.makedirs() will become confused if the path elements to create include pardir (eg. “..” on UNIX systems).
-    # os.path.abspath should prevent this
-    out_dir_safe = os.path.abspath(out_dir)
-    os.makedirs(out_dir_safe, exist_ok = True)
-    os.makedirs(os.path.join(out_dir_safe, "xi"), exist_ok = True)
-    os.makedirs(os.path.join(out_dir_safe, "weights"), exist_ok = True)
+    create_output_dir_with_subdirs_safe(out_dir=out_dir, jackknife=False)
 
-    # before creating the temporary directory, find which of its parent directories do not exist (yet), to remove them once they are not needed, but only if they are empty
-    tmp_max_iterations = 100
-    tmp_dirs_to_clean_up = []
-    tmp_path = os.path.abspath(tmp_dir) # start walking up the path from the temporary directory; this should also remove the slash at the end of tmp_dir if it was there
-    for _ in range(tmp_max_iterations): # this could be a "while not" loop, but I wanted to prevent a possibility of an endless/unreasonably long loop
-        if os.path.exists(tmp_path): break # terminate the loop when we found a pre-existing directory
-        tmp_dirs_to_clean_up.append(tmp_path) # if we reach this, this directory does not exist, add it to the cleanup list
-        tmp_path = os.path.dirname(tmp_path) # should always jump to the parent directory
-    else: # this is when the loop executes all tmp_max_iterations iterations without encountering the break statement, i.e. potentially becomes infinite even though it shouldn't
-        tmp_dirs_to_clean_up = [os.path.abspath(tmp_dir)] # reset the cleanup list to the temporary directory only (the old default behavior)
-        warn(f"The check of the newly created temporary directory path components failed to finish in {tmp_max_iterations} steps. This is not critical, but should not happen. Please inform the RascalC maintainer of this occurrence.")
-    os.makedirs(os.path.abspath(tmp_dir), exist_ok = True) # finally, create the temporary dir and all its missing parents
-    
-    # Create a log file in output directory
-    logfilename = "log.txt"
-    logfile = os.path.join(out_dir, logfilename)
+    # prepare the temporary directory and prepare its cleanup after the run
+    tmp_dirs_to_clean_up = prepare_tmp_dir_and_cleanup(tmp_dir)
 
-    def print_log(s: object) -> None:
-        os.system(f"echo \"{s}\" >> {logfile}")
-
-    def print_and_log(s: object) -> None:
-        print(s)
-        print_log(s)
+    # set up logging
+    logfile, print_and_log = create_log_file_and_function(out_dir)
     
     print_and_log(f"Mode: {mode}")
     print_and_log(f"Periodic box: {periodic}")
@@ -308,56 +282,15 @@ def run_cov_3pcf(mode: Literal["legendre_accumulated"],
 
     print_and_log(f"Number(s) of data galaxies: {ndata}")
     
-    # write the xi file(s); need to set the 2PCF binning (even if only technical) and decide whether to rescale the 2PCF in the C++ code
-    all_xi = (xi_table_11,)
-    xi_s_edges = None
-    xi_n_mu_bins = None
-    refine_xi = False
-    for c, xi in enumerate(all_xi[:ncorr]):
-        if c > 0:
-            if type(xi) != type(all_xi[0]): raise TypeError(f"xi_table_{indices_corr[c]} must have the same type as xi_table_11")
-            if xi.shape != all_xi[0].shape: raise ValueError(f"xi_table_{indices_corr[c]} must have the same shape as xi_table_11")
-        if isinstance(xi, (pycorr.twopoint_estimator.BaseTwoPointEstimator, lsstypes.Count2Correlation)):
-            refine_xi = True
-            xi = fix_and_wrap_allcounts(xi) # try to fix and wrap to |mu| if needed
-            if c == 0:
-                xi_n_mu_bins = len(get_mu_edges_from_allcounts(xi)) - 1
-                xi_s_edges = get_s_edges_from_allcounts(xi)
-            elif not np.allclose(xi_s_edges, get_s_edges_from_allcounts(xi)): raise ValueError("Different binning for different correlation functions not supported")
-            if not np.allclose(get_mu_edges_from_allcounts(xi), np.linspace(0, 1, xi_n_mu_bins + 1)): raise ValueError(f"xi_table_{indices_corr[c]} mu binning is not consistent with linear between 0 and 1 (after wrapping)")
-            write_xi_file(cornames[c], get_s_avg_from_allcounts(xi), get_mu_avg_from_allcounts(xi), allcount_switch_function(xi, get_input_xi_from_pycorr, get_input_xi_from_lsstypes))
-        elif isinstance(xi, Iterable):
-            if len(xi) == 4: # the last element is the edges
-                refine_xi = True
-                if c == 0: xi_s_edges = xi[-1]
-                elif not np.allclose(xi_s_edges, xi[-1]): raise ValueError("Different binning for different correlation functions not supported")
-                xi = xi[:-1]
-            if len(xi) != 3: raise ValueError(f"xi_table {indices_corr[c]} must have 3 or 4 elements if a tuple/list")
-            r_vals, mu_vals, xi_vals = xi
-            if len(xi_vals) != len(r_vals): raise ValueError(f"xi_values {indices_corr[c]} must have the same number of rows as r_values")
-            if len(xi_vals[0]) != len(mu_vals): raise ValueError(f"xi_values {indices_corr[c]} must have the same number of columns as mu_values")
-            if c == 0:
-                xi_n_mu_bins = len(mu_vals)
-                if not refine_xi:
-                    xi_s_edges = (r_vals[:-1] + r_vals[1:]) / 2 # middle values as midpoints of r_vals to be safe
-                    xi_s_edges = np.concatenate([[1e-4], xi_s_edges, [2 * r_vals[-1] - xi_s_edges[-1]]]) # set the lowest edge near 0 and the highest beyond the last point of r_vals
-            write_xi_file(cornames[c], r_vals, mu_vals, xi_vals)
-        else: raise TypeError(f"Xi table {indices_corr[c]} must be either a pycorr.TwoPointEstimator, a lsstypes.Count2Correlation, or a tuple/list")
+    # write the xi file(s); set the 2PCF binning (even if only technical) and decide whether to rescale the 2PCF in the C++ code
+    xi_s_edges, xi_n_mu_bins, refine_xi = process_xi(all_xi=(xi_table_11,), indices_corr=indices_corr, cornames=cornames)
     xi_refinement_iterations *= refine_xi # True is 1; False is 0 => 0 iterations => no refinement
     
     # write the randoms file(s)
     randoms_positions = [randoms_positions1]
     randoms_weights = [randoms_weights1]
-    for t, input_filename in enumerate(input_filenames):
-        randoms_properties = pycorr.twopoint_counter._format_positions(randoms_positions[t], mode = "smu", position_type = position_type, dtype = np.float64) # list of x, y, z coordinate arrays; weights (and jackknife region numbers if any) will be appended
-        randoms_positions[t] = np.array(randoms_properties) # save the formatted positions as an array for correction function computation
-        nrandoms = len(randoms_properties[0])
-        if randoms_weights[t].ndim != 1: raise ValueError(f"Weights of randoms {t+1} not contained in a 1D array")
-        if len(randoms_weights[t]) != nrandoms: raise ValueError(f"Number of weights for randoms {t+1} mismatches the number of positions")
-        if normalized_RRR: randoms_weights[t] /= np.sum(randoms_weights[t])
-        randoms_properties.append(randoms_weights[t])
-        np.savetxt(input_filename, np.column_stack(randoms_properties))
-    del randoms_properties # free memory
+    # positions and weights need to be set and modified for the correction function computation
+    process_randoms(input_filenames=input_filenames, randoms_positions=randoms_positions, randoms_weights=randoms_weights, randoms_samples=None, position_type=position_type, normalize_weights=normalized_RRR, jackknife=False, update_positions=True)
 
     # write the binning files
     binfile = os.path.join(out_dir, "radial_binning_cov.csv")
@@ -447,8 +380,7 @@ def run_cov_3pcf(mode: Literal["legendre_accumulated"],
     # without pipefail, the exit_code would be of tee, not reflecting main command failures
     # feed the command to bash because on Ubuntu it was executed in sh (dash) where pipefail is not supported
 
-    # clean up
-    for tmp_path in tmp_dirs_to_clean_up: rmdir_if_exists_and_empty(tmp_path) # safely remove the temporary directory and all its parents that did not exist before, but only if they are empty
+    clean_up_tmp_dirs(tmp_dirs_to_clean_up) # clean up the temporary directories
 
     # check the run status
     exit_code = os.waitstatus_to_exitcode(status) # assumes we are in Unix-based OS; on Windows status is the exit code
