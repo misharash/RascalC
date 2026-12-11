@@ -402,7 +402,7 @@ def run_cov_3pcf(mode: Literal["legendre_accumulated"],
     print_and_log(datetime.now())
 
     print_and_log("Performing an extra convergence check")
-    convergence_check_extra(results, print_function = print_and_log)
+    convergence_check_extra(results, print_function=print_and_log)
 
     print_and_log("Finished.")
     print_and_log(datetime.now())

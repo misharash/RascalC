@@ -121,27 +121,27 @@ def load_cov_legendre_cross_from_multi(rascalc_results_file: str, max_l: int, pr
 
 def export_cov(rascalc_results_file: str, output_cov_file: str, print_function: Callable[[str], None] = print) -> None:
     "Export the theoretical covariance matrix from RascalC results file to a text file as-is, intended for the s_mu mode."
-    np.savetxt(output_cov_file, load_cov(rascalc_results_file, print_function = print_function), header = get_cov_header(rascalc_results_file))
+    np.savetxt(output_cov_file, load_cov(rascalc_results_file, print_function=print_function), header=get_cov_header(rascalc_results_file))
 
 
 def export_cov_legendre(rascalc_results_file: str, max_l: int, output_cov_file: str, print_function: Callable[[str], None] = print) -> None:
     "Export the theoretical covariance matrix from RascalC results file to a text file with conversion appropriate for single-tracer Legendre modes (see :func:`convert_cov_legendre`)."
-    np.savetxt(output_cov_file, load_cov_legendre(rascalc_results_file, max_l, print_function = print_function), header = get_cov_header(rascalc_results_file))
+    np.savetxt(output_cov_file, load_cov_legendre(rascalc_results_file, max_l, print_function=print_function), header=get_cov_header(rascalc_results_file))
 
 
 def export_cov_legendre_multi(rascalc_results_file: str, max_l: int, output_cov_file: str, print_function: Callable[[str], None] = print) -> None:
     "Export the theoretical covariance matrix from RascalC results file to a text file with conversion appropriate for two-tracer Legendre modes (see :func:`convert_cov_legendre_multi`)."
-    np.savetxt(output_cov_file, load_cov_legendre_multi(rascalc_results_file, max_l, print_function = print_function), header = get_cov_header(rascalc_results_file))
+    np.savetxt(output_cov_file, load_cov_legendre_multi(rascalc_results_file, max_l, print_function=print_function), header=get_cov_header(rascalc_results_file))
 
 
 def export_cov_cross(rascalc_results_file: str, output_cov_file: str, print_function: Callable[[str], None] = print) -> None:
     "Export the theoretical covariance matrix for cross-correlation only from RascalC results file to a text file without conversion, intended for the s_mu mode."
-    np.savetxt(output_cov_file, load_cov_cross_from_multi(rascalc_results_file, print_function = print_function), header = get_cov_header(rascalc_results_file))
+    np.savetxt(output_cov_file, load_cov_cross_from_multi(rascalc_results_file, print_function=print_function), header=get_cov_header(rascalc_results_file))
 
 
 def export_cov_legendre_cross(rascalc_results_file: str, max_l: int, output_cov_file: str, print_function: Callable[[str], None] = print) -> None:
     "Export the theoretical covariance matrix for cross-correlation only from RascalC results file to a text file with conversion appropriate for the Legendre modes (see :func:`convert_cov_legendre`)."
-    np.savetxt(output_cov_file, load_cov_legendre_cross_from_multi(rascalc_results_file, max_l, print_function = print_function), header = get_cov_header(rascalc_results_file))
+    np.savetxt(output_cov_file, load_cov_legendre_cross_from_multi(rascalc_results_file, max_l, print_function=print_function), header=get_cov_header(rascalc_results_file))
 
 
 def convert_txt_cov_multi_to_cross(input_file: str, output_file: str) -> None:
@@ -150,4 +150,4 @@ def convert_txt_cov_multi_to_cross(input_file: str, output_file: str) -> None:
         header = f.readline()
     if header.startswith("#"): header = header.strip("#").strip() # first remove the comment character and then any whitespaces
     else: header = None
-    np.savetxt(output_file, convert_cov_multi_to_cross(np.loadtxt(input_file)), header = "converted from " + input_file + (", " + header) * bool(header))
+    np.savetxt(output_file, convert_cov_multi_to_cross(np.loadtxt(input_file)), header="converted from " + input_file + (", " + header) * bool(header))

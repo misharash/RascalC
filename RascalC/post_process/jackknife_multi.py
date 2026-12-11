@@ -67,10 +67,10 @@ def load_disconnected_term_multi(input_data: dict[str], cov_filter: npt.NDArray[
                     norm = RRaRRb * fact
 
                     def compute_disconnected_term(EEaA1: npt.NDArray[np.float64], RRaA1: npt.NDArray[np.float64], EEaA2: npt.NDArray[np.float64], RRaA2: npt.NDArray[np.float64]):
-                        w_aA1 = RRaA1 / RRaA1.sum(axis = 0)
-                        w_aA2 = RRaA2 / RRaA2.sum(axis = 0)
-                        diff1 = EEaA1 - w_aA1 * EEaA1.sum(axis = 0)
-                        diff2 = EEaA2 - w_aA2 * EEaA2.sum(axis = 0)
+                        w_aA1 = RRaA1 / RRaA1.sum(axis=0)
+                        w_aA2 = RRaA2 / RRaA2.sum(axis=0)
+                        diff1 = EEaA1 - w_aA1 * EEaA1.sum(axis=0)
+                        diff2 = EEaA2 - w_aA2 * EEaA2.sum(axis=0)
                         cx = np.matmul(diff1.T, diff2) / norm
                         return cx[cov_filter]
                     
@@ -126,7 +126,7 @@ def post_process_jackknife_multi(jackknife_file_11: str, jackknife_file_12: str,
     weights12 = np.loadtxt(weight_file12)[:, 1:]
     weights22 = np.loadtxt(weight_file22)[:, 1:]
     weights = np.array([these_weights[good_jk] for these_weights in (weights11, weights12, weights22)])
-    weights /= np.sum(weights, axis = 1)[:, None, :] # renormalize after possibly discarding some jackknives
+    weights /= np.sum(weights, axis=1)[:, None, :] # renormalize after possibly discarding some jackknives
     weights_all = weights.swapaxes(0, 1).reshape(len(good_jk), 3*n_bins)
 
     # Compute full covariance matrix:

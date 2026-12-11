@@ -54,7 +54,7 @@ def save_safe(output_dir: str, output_group_name: str, output_dictionary: dict[s
                 break
             i += 1
     
-    os.makedirs(os.path.dirname(output_filename), exist_ok = True) # make sure the directory exists
+    os.makedirs(os.path.dirname(output_filename), exist_ok=True) # make sure the directory exists
     np.savez_compressed(output_filename, **output_dictionary)
 
 
@@ -148,7 +148,7 @@ def collect_raw_covariance_matrices(cov_dir: str, dry_run: bool = False, cleanup
                 # this transformed the dictionary to numpy array, ordered by increasing subsample index
 
                 # calculate the full as the mean of the subsamples
-                full_matrix_computed = np.mean(output_dictionary[matrix_name], axis = 0)
+                full_matrix_computed = np.mean(output_dictionary[matrix_name], axis=0)
                 full_matrix_name = matrix_name + "_full"
                 if full_matrix_name in output_dictionary:
                     if not np.allclose(output_dictionary[full_matrix_name], full_matrix_computed):
@@ -212,15 +212,15 @@ def load_raw_covariances(file_root: str, label: str, threepcf: bool = False, n_s
         if n_samples <= 0: raise ValueError("Number of samples must be positive if integer")
         n_samples = np.arange(n_samples)
     elif isinstance(n_samples, Iterable):
-        if all(isinstance(_, int) for _ in n_samples): n_samples = np.array(n_samples, dtype = int)
-        elif all(isinstance(_, bool) for _ in n_samples): n_samples = np.array(n_samples, dtype = bool)
+        if all(isinstance(_, int) for _ in n_samples): n_samples = np.array(n_samples, dtype=int)
+        elif all(isinstance(_, bool) for _ in n_samples): n_samples = np.array(n_samples, dtype=bool)
         else: raise TypeError("n_samples elements must be all either int (indices) or bool (mask)")
     else: raise TypeError("n_samples must be None, positive int or iterable of int or bool")
     # select the given samples and update the averages
     keys = [key for key in raw_cov.keys() if not key.endswith("_full")]
     for key in keys:
         raw_cov[key] = raw_cov[key][n_samples]
-        raw_cov[key + "_full"] = np.mean(raw_cov[key], axis = 0)
+        raw_cov[key + "_full"] = np.mean(raw_cov[key], axis=0)
     return raw_cov
 
 
@@ -352,17 +352,17 @@ def cat_raw_covariance_matrices(n: int, mstr: str, input_roots: list[str], ns_sa
         # finally, loop over all the arrays
         for matrix_name, matrices in input_file.items():
             if matrix_name.endswith("_full"): continue # ignore full arrays
-            if index != 0: result[matrix_name] = np.append(result[matrix_name], matrices, axis = 0)
+            if index != 0: result[matrix_name] = np.append(result[matrix_name], matrices, axis=0)
             else: result[matrix_name] = matrices
     
     # loop over all the matrix names
     for matrix_name in list(result.keys()): # the dictionary will be changed
         if collapse_factor > 1:
             matrix_shape = result[matrix_name].shape
-            result[matrix_name] = np.mean(result[matrix_name].reshape(matrix_shape[0] // collapse_factor, collapse_factor, *matrix_shape[1:]), axis = 1) # average over adjacent collapse_factor samples
+            result[matrix_name] = np.mean(result[matrix_name].reshape(matrix_shape[0] // collapse_factor, collapse_factor, *matrix_shape[1:]), axis=1) # average over adjacent collapse_factor samples
         # make full arrays by averaging the subsamples
         matrix_name_full = matrix_name + "_full"
-        result[matrix_name_full] = np.mean(result[matrix_name], axis = 0)
+        result[matrix_name_full] = np.mean(result[matrix_name], axis=0)
     
     save_safe(output_root, label, result, print_function)
 
@@ -370,7 +370,7 @@ def cat_raw_covariance_matrices(n: int, mstr: str, input_roots: list[str], ns_sa
     # assuming they are the same among output roots; otherwise catenation should not be sensible
     if not os.path.samefile(input_roots[0], output_root):
         for pattern in ("weights", "xi*", "radial_binning*.csv"):
-            for filename in glob(pattern, root_dir = input_roots[0]):
+            for filename in glob(pattern, root_dir=input_roots[0]):
                 src = os.path.join(input_roots[0], filename)
                 (copytree if os.path.isdir(src) else copy2)(src, os.path.join(output_root, filename)) # need different functions for dirs and files
 

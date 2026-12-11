@@ -13,4 +13,4 @@ from utils import adjust_path
 adjust_path()
 from RascalC.convergence_check_extra import convergence_check_extra_file
 
-convergence_check_extra_file(args.rascalc_results, args.n_subsamples, print_function = print)
+convergence_check_extra_file(args.rascalc_results, args.n_subsamples, print_function=print)

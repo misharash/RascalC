@@ -143,7 +143,7 @@ def compute_correction_function(randoms_pos: npt.NDArray[np.float64], randoms_we
         RR = load_RR(RR_file, n)
         m = RR.shape[1]
 
-        phi = compute_phi_aperiodic(w_bar, w_bar, n_bar, n_bar, V, r_bins, RR, print_function = print_function)
+        phi = compute_phi_aperiodic(w_bar, w_bar, n_bar, n_bar, V, r_bins, RR, print_function=print_function)
 
     if periodic:
         outfile = os.path.join(outdir, 'BinCorrectionFactor_n%d_periodic_11.txt'%(n))
@@ -157,7 +157,7 @@ def compute_correction_function(randoms_pos: npt.NDArray[np.float64], randoms_we
 def compute_correction_function_from_files(random_file: str, binfile: str, outdir: str, periodic: bool, RR_file: str | None = None, print_function: Callable[[str], None] = print) -> None:
     "Compute the single-tracer survey correction function coefficients and save to file."
     print_function("Loading randoms")
-    compute_correction_function(*load_randoms(random_file), binfile, outdir, periodic, RR_file, print_function = print_function)
+    compute_correction_function(*load_randoms(random_file), binfile, outdir, periodic, RR_file, print_function=print_function)
 
 
 def compute_correction_function_multi(randoms_pos1: npt.NDArray[np.float64], randoms_weights1: npt.NDArray[np.float64], randoms_pos2: npt.NDArray[np.float64], randoms_weights2: npt.NDArray[np.float64], binfile: str, outdir: str, periodic: bool, RR_file: str | None = None, RR_file12: str | None = None, RR_file2: str | None = None, print_function: Callable[[str], None] = print) -> None:
@@ -167,8 +167,8 @@ def compute_correction_function_multi(randoms_pos1: npt.NDArray[np.float64], ran
     elif any(file is None for file in (RR_file, RR_file12, RR_file2)):
         raise TypeError("All the RR files must be specified if aperiodic")
 
-    V1, n_bar1, w_bar1 = compute_V_n_w_bar(randoms_pos1, randoms_weights1, print_function = print_function)
-    V2, n_bar2, w_bar2 = compute_V_n_w_bar(randoms_pos2, randoms_weights2, print_function = print_function, index = 2)
+    V1, n_bar1, w_bar1 = compute_V_n_w_bar(randoms_pos1, randoms_weights1, print_function=print_function)
+    V2, n_bar2, w_bar2 = compute_V_n_w_bar(randoms_pos2, randoms_weights2, print_function=print_function, index=2)
 
     # Load in binning files
     r_bins = np.loadtxt(binfile)
@@ -213,4 +213,4 @@ def compute_correction_function_multi(randoms_pos1: npt.NDArray[np.float64], ran
 def compute_correction_function_multi_from_files(random_file1: str, random_file2: str, binfile: str, outdir: str, periodic: bool, RR_file: str | None = None, print_function = print) -> None:
     "Compute the multi-tracer survey correction function coefficients and save to file."
     print_function("Loading randoms")
-    compute_correction_function_multi(*load_randoms(random_file1), *load_randoms(random_file2), binfile, outdir, periodic, RR_file, print_function = print_function)
+    compute_correction_function_multi(*load_randoms(random_file1), *load_randoms(random_file2), binfile, outdir, periodic, RR_file, print_function=print_function)

@@ -212,7 +212,7 @@ def compute_xi(random1_RR,random1_DR,data1,N_gal,N_rand_RR, N_rand_DR,random2_RR
         if cross_term:
             r_com_dist2_RR,r_Ra2_RR,r_Dec2_RR = coord_transform(rX2_RR,rY2_RR,rZ2_RR);
             tmpRR=DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,r_Ra_RR,r_Dec_RR,r_com_dist_RR,weights1=rW_RR,
-                             RA2=r_Ra2_RR,DEC2 = r_Dec2_RR, CZ2 = r_com_dist2_RR, weights2 = rW2_RR, weight_type='pair_product',verbose=verbose,is_comoving_dist=True)
+                             RA2=r_Ra2_RR,DEC2=r_Dec2_RR, CZ2=r_com_dist2_RR, weights2=rW2_RR, weight_type='pair_product',verbose=verbose,is_comoving_dist=True)
             RR_counts = tmpRR[:]['npairs']*tmpRR[:]['weightavg']/ (np.sum(rW_RR)*np.sum(rW2_RR))
         else:
             tmpRR=DDsmu_mocks(1,2,nthreads,mu_max,nmu_bins,binfile,r_Ra_RR,r_Dec_RR,r_com_dist_RR,weights1=rW_RR,weight_type='pair_product',verbose=verbose,is_comoving_dist=True)
@@ -223,14 +223,14 @@ def compute_xi(random1_RR,random1_DR,data1,N_gal,N_rand_RR, N_rand_DR,random2_RR
     print("Computing DR pair counts")
     if cross_term:
         tmpD1R2 = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra,d_Dec,d_com_dist,weights1=dW,weight_type='pair_product',
-                            RA2=r_Ra2_DR, DEC2=r_Dec2_DR, CZ2 = r_com_dist2_DR, weights2 = rW2_DR, verbose=verbose,is_comoving_dist=True)
+                            RA2=r_Ra2_DR, DEC2=r_Dec2_DR, CZ2=r_com_dist2_DR, weights2=rW2_DR, verbose=verbose,is_comoving_dist=True)
         tmpD2R1 = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra2,d_Dec2,d_com_dist2,weights1=dW2,weight_type='pair_product',
-                            RA2=r_Ra_DR, DEC2=r_Dec_DR, CZ2 = r_com_dist_DR, weights2 = rW_DR, verbose=verbose,is_comoving_dist=True)
+                            RA2=r_Ra_DR, DEC2=r_Dec_DR, CZ2=r_com_dist_DR, weights2=rW_DR, verbose=verbose,is_comoving_dist=True)
         D1R2_counts = tmpD1R2[:]['npairs']*tmpD1R2[:]['weightavg']/(np.sum(rW2_DR)*np.sum(dW))
         D2R1_counts = tmpD2R1[:]['npairs']*tmpD2R1[:]['weightavg']/(np.sum(dW2)*np.sum(rW_DR))
     else:
         tmpDR = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra,d_Dec,d_com_dist,weights1=dW,weight_type='pair_product',
-                            RA2=r_Ra_DR, DEC2=r_Dec_DR, CZ2 = r_com_dist_DR, weights2 = rW_DR, verbose=verbose,is_comoving_dist=True)
+                            RA2=r_Ra_DR, DEC2=r_Dec_DR, CZ2=r_com_dist_DR, weights2=rW_DR, verbose=verbose,is_comoving_dist=True)
         DR_counts = tmpDR[:]['npairs']*tmpDR[:]['weightavg']/(np.sum(rW_DR)*np.sum(dW))
     print("Finished after %d seconds"%(time.time()-init))
 

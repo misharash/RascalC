@@ -40,7 +40,7 @@ def convert_jack_xi_weights_counts_from_pycorr_to_files(xi_estimator_orig: pycor
 
     ## Write to files using numpy functions
     np.savetxt(binpairs_name, binpairs.reshape(-1, 1)) # this file must have 1 column
-    write_xi_file(xi_jack_name, xi_estimator.sepavg(axis = 0), xi_estimator.sepavg(axis = 1), xi_jack)
+    write_xi_file(xi_jack_name, xi_estimator.sepavg(axis=0), xi_estimator.sepavg(axis=1), xi_jack)
     jack_numbers = np.array(xi_estimator.realizations).reshape(-1, 1) # column of jackknife numbers, may be useless but needed for format compatibility
     np.savetxt(jackweights_name, np.column_stack((jack_numbers, jack_weights)))
     np.savetxt(jackpairs_name, np.column_stack((jack_numbers, jack_pairs)))

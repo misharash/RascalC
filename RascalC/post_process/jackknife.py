@@ -23,10 +23,10 @@ def load_disconnected_term_single(input_data: dict[str], cov_filter: npt.NDArray
 
     def compute_disconnected_term(EEaA1: npt.NDArray[np.float64], RRaA1: npt.NDArray[np.float64], EEaA2: npt.NDArray[np.float64], RRaA2: npt.NDArray[np.float64]):
         # argument order follows disconnected_array_names
-        w_aA1 = RRaA1 / RRaA1.sum(axis = 0)
-        w_aA2 = RRaA2 / RRaA2.sum(axis = 0)
-        diff1 = EEaA1 - w_aA1 * EEaA1.sum(axis = 0)
-        diff2 = EEaA2 - w_aA2 * EEaA2.sum(axis = 0)
+        w_aA1 = RRaA1 / RRaA1.sum(axis=0)
+        w_aA2 = RRaA2 / RRaA2.sum(axis=0)
+        diff1 = EEaA1 - w_aA1 * EEaA1.sum(axis=0)
+        diff2 = EEaA2 - w_aA2 * EEaA2.sum(axis=0)
         cx = np.matmul(diff1.T, diff2) / norm
         return cx[cov_filter]
     

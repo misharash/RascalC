@@ -18,7 +18,7 @@ def smoothen_xi(xi_vals: npt.NDArray[np.float64], r_vals: npt.NDArray[np.float64
     # Smoothen r, mu binned correlation function
 
     # Get projection factors to multipoles and back
-    mu_leg_factors, leg_mu_factors = compute_mu_bin_legendre_factors(mu_edges, max_l, do_inverse = True)
+    mu_leg_factors, leg_mu_factors = compute_mu_bin_legendre_factors(mu_edges, max_l, do_inverse=True)
     # Project to Legendre multipoles
     xi_mult = xi_vals.dot(mu_leg_factors)
     # Perform radial smoothing

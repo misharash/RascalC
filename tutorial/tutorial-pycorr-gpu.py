@@ -7,8 +7,8 @@ randoms_filename = "mock_random_DR12_CMASS_N_50x1.rdzw"
 import numpy as np
 import numpy.typing as npt
 from astropy.table import Table
-galaxies = Table(np.loadtxt(galaxies_filename, usecols = range(4)), names = ["RA", "DEC", "Z", "WEIGHT"]) # ignore the last column, not sure what it is
-randoms = Table(np.loadtxt(randoms_filename, usecols = range(4)), names = ["RA", "DEC", "Z", "WEIGHT"])
+galaxies = Table(np.loadtxt(galaxies_filename, usecols=range(4)), names=["RA", "DEC", "Z", "WEIGHT"]) # ignore the last column, not sure what it is
+randoms = Table(np.loadtxt(randoms_filename, usecols=range(4)), names=["RA", "DEC", "Z", "WEIGHT"])
 
 
 # Compute the comoving distance within the fiducial (grid) cosmology. Here we use a utility function from the RascalC library to do this.
@@ -26,15 +26,15 @@ def get_rdd_positions(catalog: Table) -> tuple[npt.NDArray[np.float64]]: # utili
 # Assign jackknife regions to both galaxies and randoms.
 from RascalC.pre_process.create_jackknives_pycorr import get_subsampler_xirunpc
 n_jack = 60 # number of regions
-subsampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack, position_type = "rdd") # "rdd" means RA, DEC in degrees and then distance (corresponding to pycorr)
-galaxies["JACK"] = subsampler.label(get_rdd_positions(galaxies), position_type = "rdd")
-randoms["JACK"] = subsampler.label(get_rdd_positions(randoms), position_type = "rdd")
+subsampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack, position_type="rdd") # "rdd" means RA, DEC in degrees and then distance (corresponding to pycorr)
+galaxies["JACK"] = subsampler.label(get_rdd_positions(galaxies), position_type="rdd")
+randoms["JACK"] = subsampler.label(get_rdd_positions(randoms), position_type="rdd")
 
 
 # Select a smaller subset of randoms to make pair counting and `RascalC` importance sampling more feasible
 x_randoms = 10 # how many times the number of galaxies should the number of randoms be; the total number of randoms is ≈50x the number of galaxies
 np.random.seed(42) # for reproducibility
-randoms_subset = randoms[np.random.choice(len(randoms), x_randoms * len(galaxies), replace = False, p = randoms["WEIGHT"] / np.sum(randoms["WEIGHT"]))]
+randoms_subset = randoms[np.random.choice(len(randoms), x_randoms * len(galaxies), replace=False, p=randoms["WEIGHT"] / np.sum(randoms["WEIGHT"]))]
 
 
 # ## Pair counts and correlation functions with [`pycorr`](https://github.com/cosmodesi/pycorr)
@@ -86,10 +86,10 @@ def run_pair_counts(): # the code to run pycorr, needs to be invoked in a separa
         D1D2 = None # to compute the data-data counts on the first go but not recompute then
         for i_random in trange(n_splits if i_split_randoms else 1, desc="Computing counts with random part"):
             these_randoms = random_parts[i_random] if i_split_randoms else randoms_for_counts
-            tmp = TwoPointCorrelationFunction(mode = 'smu', edges = (s_edges, mu_edges),
-                                            data_positions1 = get_rdd_positions(galaxies), data_weights1 = galaxies["WEIGHT"], data_samples1 = galaxies["JACK"],
-                                            randoms_positions1 = get_rdd_positions(these_randoms), randoms_weights1 = these_randoms["WEIGHT"], randoms_samples1 = these_randoms["JACK"],
-                                            position_type = "rdd", engine = "corrfunc", D1D2 = D1D2, gpu = gpu, nthreads = n_threads)
+            tmp = TwoPointCorrelationFunction(mode='smu', edges=(s_edges, mu_edges),
+                                            data_positions1=get_rdd_positions(galaxies), data_weights1=galaxies["WEIGHT"], data_samples1=galaxies["JACK"],
+                                            randoms_positions1=get_rdd_positions(these_randoms), randoms_weights1=these_randoms["WEIGHT"], randoms_samples1=these_randoms["JACK"],
+                                            position_type="rdd", engine="corrfunc", D1D2=D1D2, gpu=gpu, nthreads=n_threads)
             # "rdd" means RA, DEC in degrees and then distance
             D1D2 = tmp.D1D2 # once computed, becomes not None and will not be recomputed
             result += tmp

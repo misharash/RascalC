@@ -7,8 +7,8 @@ randoms_filename = "mock_random_DR12_CMASS_N_50x1.rdzw"
 import numpy as np
 import numpy.typing as npt
 from astropy.table import Table
-galaxies = Table(np.loadtxt(galaxies_filename, usecols = range(4)), names = ["RA", "DEC", "Z", "WEIGHT"]) # ignore the last column, not sure what it is
-randoms = Table(np.loadtxt(randoms_filename, usecols = range(4)), names = ["RA", "DEC", "Z", "WEIGHT"])
+galaxies = Table(np.loadtxt(galaxies_filename, usecols=range(4)), names=["RA", "DEC", "Z", "WEIGHT"]) # ignore the last column, not sure what it is
+randoms = Table(np.loadtxt(randoms_filename, usecols=range(4)), names=["RA", "DEC", "Z", "WEIGHT"])
 
 
 # Compute the comoving distance within the fiducial (grid) cosmology. Here we use a utility function from the RascalC library to do this.
@@ -26,15 +26,15 @@ def get_rdd_positions(catalog: Table) -> tuple[npt.NDArray[np.float64]]: # utili
 # Assign jackknife regions to both galaxies and randoms.
 from RascalC.pre_process.create_jackknives_pycorr import get_subsampler_xirunpc
 n_jack = 60 # number of regions
-subsampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack, position_type = "rdd") # "rdd" means RA, DEC in degrees and then distance (corresponding to pycorr)
-galaxies["JACK"] = subsampler.label(get_rdd_positions(galaxies), position_type = "rdd")
-randoms["JACK"] = subsampler.label(get_rdd_positions(randoms), position_type = "rdd")
+subsampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack, position_type="rdd") # "rdd" means RA, DEC in degrees and then distance (corresponding to pycorr)
+galaxies["JACK"] = subsampler.label(get_rdd_positions(galaxies), position_type="rdd")
+randoms["JACK"] = subsampler.label(get_rdd_positions(randoms), position_type="rdd")
 
 
 # Select a smaller subset of randoms to make pair counting and `RascalC` importance sampling more feasible
 x_randoms = 10 # how many times the number of galaxies should the number of randoms be; the total number of randoms is ≈50x the number of galaxies
 np.random.seed(42) # for reproducibility
-randoms_subset = randoms[np.random.choice(len(randoms), x_randoms * len(galaxies), replace = False, p = randoms["WEIGHT"] / np.sum(randoms["WEIGHT"]))]
+randoms_subset = randoms[np.random.choice(len(randoms), x_randoms * len(galaxies), replace=False, p=randoms["WEIGHT"] / np.sum(randoms["WEIGHT"]))]
 
 
 # ## Pair counts and correlation functions with [`pycorr`](https://github.com/cosmodesi/pycorr)
@@ -110,13 +110,13 @@ tmpdir = "tmp"
 
 # ### The main covariance computation with `RascalC` interface
 from RascalC import run_cov
-results = run_cov(mode = mode, max_l = max_l, boxsize = periodic_boxsize,
-                  nthread = n_threads, N2 = N2, N3 = N3, N4 = N4, n_loops = n_loops, loops_per_sample = loops_per_sample,
-                  pycorr_allcounts_11 = allcounts_rebinned_cov,
-                  xi_table_11 = allcounts_rebinned_xi,
-                  no_data_galaxies1 = len(galaxies),
-                  position_type = "rdd",
-                  randoms_positions1 = get_rdd_positions(randoms_subset), randoms_weights1 = randoms_subset["WEIGHT"], randoms_samples1 = randoms_subset["JACK"],
-                  normalize_wcounts = True,
-                  out_dir = outdir, tmp_dir = tmpdir,
-                  seed = 42)
+results = run_cov(mode=mode, max_l=max_l, boxsize=periodic_boxsize,
+                  nthread=n_threads, N2=N2, N3=N3, N4=N4, n_loops=n_loops, loops_per_sample=loops_per_sample,
+                  pycorr_allcounts_11=allcounts_rebinned_cov,
+                  xi_table_11=allcounts_rebinned_xi,
+                  no_data_galaxies1=len(galaxies),
+                  position_type="rdd",
+                  randoms_positions1=get_rdd_positions(randoms_subset), randoms_weights1=randoms_subset["WEIGHT"], randoms_samples1=randoms_subset["JACK"],
+                  normalize_wcounts=True,
+                  out_dir=outdir, tmp_dir=tmpdir,
+                  seed=42)

@@ -94,7 +94,7 @@ def reshape_pycorr(xi_estimator: pycorr.twopoint_estimator.BaseTwoPointEstimator
     if skip_r_bins_end != 0: xi_estimator = xi_estimator[:-skip_r_bins_end * r_factor] # the slice works unless skip_r_bins_end=0
 
     # Apply r_max cut
-    r_values = xi_estimator.sepavg(axis = 0)
+    r_values = xi_estimator.sepavg(axis=0)
     r_bins_indices = np.where(r_values <= r_max)[0]
     xi_estimator = xi_estimator[:r_bins_indices.max() + 1] # can not apply mask to pycorr estimators; the bins are adjacent anyway
 

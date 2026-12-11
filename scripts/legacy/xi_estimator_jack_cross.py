@@ -222,13 +222,13 @@ def compute_xi(random1_RR,random1_DR,data1,N_rand1_RR, N_rand1_DR, N_gal1,random
                 if len(filt[0])>0:
                     cross_D1R2 = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra[filt],d_Dec[filt],d_com_dist[filt],
                                              weights1=dW[filt],weight_type='pair_product',RA2=r_Ra2_DR,DEC2=r_Dec2_DR,
-                                             CZ2 = r_com_dist2_DR, weights2 = rW2_DR, verbose=verbose,is_comoving_dist=True)
+                                             CZ2=r_com_dist2_DR, weights2=rW2_DR, verbose=verbose,is_comoving_dist=True)
                     D1R2_counts[i,:] +=0.5*cross_D1R2[:]['npairs']*cross_D1R2[:]['weightavg']
                 filt2 = np.where(rJ2_DR==j)
                 if len(filt2[0])>0:
                     cross_D1R2 = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra,d_Dec,d_com_dist,
                                              weights1=dW,weight_type='pair_product',RA2=r_Ra2_DR[filt2],DEC2=r_Dec2_DR[filt2],
-                                             CZ2 = r_com_dist2_DR[filt2], weights2 = rW2_DR[filt2], verbose=verbose,is_comoving_dist=True)
+                                             CZ2=r_com_dist2_DR[filt2], weights2=rW2_DR[filt2], verbose=verbose,is_comoving_dist=True)
                     D1R2_counts[i,:] +=0.5*cross_D1R2[:]['npairs']*cross_D1R2[:]['weightavg']
                 D1R2_counts[i,:] /= np.sum(dW)*np.sum(rW2_DR) # normalize by product of sum of weights
                 
@@ -237,13 +237,13 @@ def compute_xi(random1_RR,random1_DR,data1,N_rand1_RR, N_rand1_DR, N_gal1,random
                 if len(filt[0])>0:
                     cross_D2R1 = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra2[filt],d_Dec2[filt],d_com_dist2[filt],
                                              weights1=dW2[filt],weight_type='pair_product',RA2=r_Ra_DR,DEC2=r_Dec_DR,
-                                             CZ2 = r_com_dist_DR, weights2 = rW_DR, verbose=verbose,is_comoving_dist=True)
+                                             CZ2=r_com_dist_DR, weights2=rW_DR, verbose=verbose,is_comoving_dist=True)
                     D2R1_counts[i,:] +=0.5*cross_D2R1[:]['npairs']*cross_D2R1[:]['weightavg']
                 filt2 = np.where(rJ_DR==j)
                 if len(filt2[0])>0:
                     cross_D2R1 = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra2,d_Dec2,d_com_dist2,
                                              weights1=dW2,weight_type='pair_product',RA2=r_Ra_DR[filt2],DEC2=r_Dec_DR[filt2],
-                                             CZ2 = r_com_dist_DR[filt2], weights2 = rW_DR[filt2], verbose=verbose,is_comoving_dist=True)
+                                             CZ2=r_com_dist_DR[filt2], weights2=rW_DR[filt2], verbose=verbose,is_comoving_dist=True)
                     D2R1_counts[i,:] +=0.5*cross_D2R1[:]['npairs']*cross_D2R1[:]['weightavg']
                 D2R1_counts[i,:] /= np.sum(dW2)*np.sum(rW_DR) # normalize by product of sum of weights
             else:
@@ -252,13 +252,13 @@ def compute_xi(random1_RR,random1_DR,data1,N_rand1_RR, N_rand1_DR, N_gal1,random
                 if len(filt[0])>0:
                     cross_DR = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra[filt],d_Dec[filt],d_com_dist[filt],
                                         weights1=dW[filt],weight_type='pair_product', RA2=r_Ra_DR, DEC2=r_Dec_DR, 
-                                        CZ2 = r_com_dist_DR, weights2 = rW_DR, verbose=verbose,is_comoving_dist=True)
+                                        CZ2=r_com_dist_DR, weights2=rW_DR, verbose=verbose,is_comoving_dist=True)
                     DR_counts[i,:] += 0.5*cross_DR[:]['npairs']*cross_DR[:]['weightavg']
                 filt2 = np.where(rJ_DR==j)
                 if len(filt2[0])>0:
                     cross_DR = DDsmu_mocks(0,2,nthreads,mu_max,nmu_bins,binfile,d_Ra,d_Dec,d_com_dist,
                                         weights1=dW,weight_type='pair_product', RA2=r_Ra_DR[filt2], DEC2=r_Dec_DR[filt2], 
-                                        CZ2 = r_com_dist_DR[filt2], weights2 = rW_DR[filt2], verbose=verbose,is_comoving_dist=True)
+                                        CZ2=r_com_dist_DR[filt2], weights2=rW_DR[filt2], verbose=verbose,is_comoving_dist=True)
                     DR_counts[i,:] += 0.5*cross_DR[:]['npairs']*cross_DR[:]['weightavg']
                 DR_counts[i,:] /= np.sum(dW)*np.sum(rW_DR) # normalize by product of sum of weights
         print("Finished DR pair counts after %d seconds"%(time.time()-init))
@@ -356,13 +356,13 @@ def compute_xi(random1_RR,random1_DR,data1,N_rand1_RR, N_rand1_DR, N_gal1,random
                 if len(filt[0])>0:
                     cross_D1R2 = DDsmu(0,nthreads,binfile,mu_max,nmu_bins,dX[filt],dY[filt],dZ[filt],
                                              weights1=dW[filt],weight_type='pair_product',X2=rX2_DR,Y2=rY2_DR,
-                                             Z2 = rZ2_DR, weights2 = rW2_DR, verbose=verbose,periodic=True)
+                                             Z2=rZ2_DR, weights2=rW2_DR, verbose=verbose,periodic=True)
                     D1R2_counts[i,:] +=0.5*cross_D1R2[:]['npairs']*cross_D1R2[:]['weightavg']
                 filt2 = np.where(rJ2_DR==j)
                 if len(filt2[0])>0:
                     cross_D1R2 = DDsmu(0,nthreads,binfile,mu_max,nmu_bins,dX,dY,dZ,
                                              weights1=dW,weight_type='pair_product',X2=rX2_DR[filt2],Y2=rY2_DR[filt2],
-                                             Z2 = rZ2_DR[filt2], weights2 = rW2_DR[filt2], verbose=verbose,periodic=True)
+                                             Z2=rZ2_DR[filt2], weights2=rW2_DR[filt2], verbose=verbose,periodic=True)
                     D1R2_counts[i,:] +=0.5*cross_D1R2[:]['npairs']*cross_D1R2[:]['weightavg']
                 D1R2_counts[i,:] /= np.sum(dW)*np.sum(rW2_DR) # normalize by product of sum of weights
                 
@@ -371,13 +371,13 @@ def compute_xi(random1_RR,random1_DR,data1,N_rand1_RR, N_rand1_DR, N_gal1,random
                 if len(filt[0])>0:
                     cross_D2R1 = DDsmu(0,nthreads,binfile,mu_max,nmu_bins,dX2[filt],dY2[filt],dZ2[filt],
                                              weights1=dW2[filt],weight_type='pair_product',X2=rX_DR,Y2=rY_DR,
-                                             Z2 = rZ_DR, weights2 = rW_DR, verbose=verbose,periodic=True)
+                                             Z2=rZ_DR, weights2=rW_DR, verbose=verbose,periodic=True)
                     D2R1_counts[i,:] +=0.5*cross_D2R1[:]['npairs']*cross_D2R1[:]['weightavg']
                 filt2 = np.where(rJ_DR==j)
                 if len(filt2[0])>0:
                     cross_D2R1 = DDsmu(0,nthreads,binfile,mu_max,nmu_bins,dX2,dY2,dZ2,
                                              weights1=dW2,weight_type='pair_product',X2=rX_DR[filt2],Y2=rY_DR[filt2],
-                                             Z2 = rZ_DR[filt2], weights2 = rW_DR[filt2], verbose=verbose,periodic=True)
+                                             Z2=rZ_DR[filt2], weights2=rW_DR[filt2], verbose=verbose,periodic=True)
                     D2R1_counts[i,:] +=0.5*cross_D2R1[:]['npairs']*cross_D2R1[:]['weightavg']
                 D2R1_counts[i,:] /= np.sum(dW2)*np.sum(rW_DR) # normalize by product of sum of weights
             else:
@@ -387,13 +387,13 @@ def compute_xi(random1_RR,random1_DR,data1,N_rand1_RR, N_rand1_DR, N_gal1,random
                 if len(filt[0])>0:
                     cross_DR = DDsmu(0,nthreads,binfile,mu_max,nmu_bins,dX[filt],dY[filt],dZ[filt],
                                         weights1=dW[filt],weight_type='pair_product', X2=rX_DR, Y2=rY_DR, 
-                                        Z2 = rZ_DR, weights2 = rW_DR, verbose=verbose,periodic=True)
+                                        Z2=rZ_DR, weights2=rW_DR, verbose=verbose,periodic=True)
                     DR_counts[i,:] += 0.5*cross_DR[:]['npairs']*cross_DR[:]['weightavg']
                 filt2 = np.where(rJ_DR==j)
                 if len(filt2[0])>0:
                     cross_DR = DDsmu(0,nthreads,binfile,mu_max,nmu_bins,dX,dY,dZ,
                                         weights1=dW,weight_type='pair_product', X2=rX_DR[filt2], Y2=rY_DR[filt2], 
-                                        Z2 = rZ_DR[filt2], weights2 = rW_DR[filt2], verbose=verbose,periodic=True)
+                                        Z2=rZ_DR[filt2], weights2=rW_DR[filt2], verbose=verbose,periodic=True)
                     DR_counts[i,:] += 0.5*cross_DR[:]['npairs']*cross_DR[:]['weightavg']
                 DR_counts[i,:] /= np.sum(dW)*np.sum(rW_DR) # normalize by product of sum of weights
         print("Finished DR pair counts after %d seconds"%(time.time()-init))

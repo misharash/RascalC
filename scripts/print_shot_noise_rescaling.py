@@ -10,4 +10,4 @@ from utils import adjust_path
 adjust_path()
 from RascalC.get_shot_noise_rescaling import get_shot_noise_rescalings
 
-get_shot_noise_rescalings(args.rascalc_results, print_function = print)
+get_shot_noise_rescalings(args.rascalc_results, print_function=print)

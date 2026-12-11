@@ -14,7 +14,7 @@ from typing import Literal, Callable, Iterable
 def post_process_legendre_mix_jackknife(jackknife_file: str, weight_dir: str, file_root: str, m: int, max_l: int, outdir: str, skip_r_bins: int | tuple[int, int] = 0, skip_l: int = 0, tracer: Literal[1, 2] = 1, n_samples: None | int | Iterable[int] | Iterable[bool] = None, check_finished: bool = True, print_function: Callable[[str], None] = print, dry_run: bool = False) -> dict[str]:
     # Load jackknife xi estimates from data
     print_function("Loading correlation function jackknife estimates from %s" % jackknife_file)
-    xi_jack = np.loadtxt(jackknife_file, skiprows = 2)
+    xi_jack = np.loadtxt(jackknife_file, skiprows=2)
     n_jack = xi_jack.shape[0] # total jackknives
     n = xi_jack.shape[1] // m # radial bins
     
@@ -42,7 +42,7 @@ def post_process_legendre_mix_jackknife(jackknife_file: str, weight_dir: str, fi
 
     # Compute data covariance matrix
     print_function("Computing data covariance matrix")
-    mean_xi = np.sum(xi_jack * weights, axis = 0)
+    mean_xi = np.sum(xi_jack * weights, axis=0)
     tmp = weights * (xi_jack - mean_xi)
     data_cov = np.matmul(tmp.T, tmp)
     denom = np.matmul(weights.T, weights)

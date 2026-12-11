@@ -118,7 +118,7 @@ def compute_D_precision_matrix(partial_cov: npt.NDArray[np.float64], full_cov: n
     """Compute the quadratic order bias correction D and the precision bias with this correction."""
     n_samples = len(partial_cov)
     n_bins = len(full_cov)
-    sum_partial_cov = np.sum(partial_cov, axis = 0)
+    sum_partial_cov = np.sum(partial_cov, axis=0)
     tmp = 0.
     for i in range(n_samples):
         c_excl_i = (sum_partial_cov - partial_cov[i]) / (n_samples - 1)
@@ -167,7 +167,7 @@ def neg_log_L1(alpha: float, target_cov: npt.NDArray[np.float64], c2: npt.NDArra
 def fit_shot_noise_rescaling(target_cov: npt.NDArray[np.float64], c2: npt.NDArray[np.float64], c3: npt.NDArray[np.float64], c4: npt.NDArray[np.float64], c2s: npt.NDArray[np.float64], c3s: npt.NDArray[np.float64], c4s: npt.NDArray[np.float64]) -> float:
     """Fit the covariance matrix model to `target_cov` to find the optimal shot-noise rescaling.
     `target_cov` can be a singular matrix."""
-    alpha_best = fmin(neg_log_L1, 1., args = (target_cov, c2, c3, c4, c2s, c3s, c4s))
+    alpha_best = fmin(neg_log_L1, 1., args=(target_cov, c2, c3, c4, c2s, c3s, c4s))
     return alpha_best[0]
 
 
